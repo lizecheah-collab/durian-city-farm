@@ -444,6 +444,9 @@ app.get("/api/farm/bookings", (req, res) => {
   })) });
 });
 
+/* Weather forecast for the booking page (MET Norway, cached) */
+require("./weather").mount(app);
+
 app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "not_found" }));
 
 /* ---------- static site ---------- */

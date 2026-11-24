@@ -165,6 +165,18 @@ button{font:inherit;color:inherit}
 .day{aspect-ratio:auto;height:clamp(42px,6vw,54px)}
 @media (min-width:961px){.days,.dow{max-width:560px}.cal-head{max-width:560px}}
 .slot-note{flex-basis:100%;margin:.5rem 0 0;font-size:.82rem;color:var(--cream-muted)}
+.wx{flex-basis:100%}
+.wx:empty{display:none}
+.wx-card{margin-top:.9rem;display:flex;gap:.85rem;align-items:center;padding:.8rem 1rem;border:1px solid var(--line);border-radius:10px;background:rgba(239,230,216,.05)}
+.wx-ic{font-size:1.9rem;line-height:1;flex:none}
+.wx-main{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.wx-h{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-muted)}
+.wx-v{font-size:1rem;color:var(--cream)}
+.wx-v b{font-weight:500}
+.wx-tip{font-size:.82rem;color:var(--brass-soft,#D6B07E)}
+.wx-src{font-size:.7rem;color:var(--cream-muted)}
+.wx-src a{color:inherit}
+.wx-far{margin-top:.9rem;font-size:.85rem;color:var(--cream-muted)}
 .stepper input{width:64px;height:46px;text-align:center;font:inherit;font-size:1.05rem;color:var(--cream);background:transparent;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);-moz-appearance:textfield;appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper input:focus{outline:none;background:rgba(239,230,216,.06)}
@@ -688,6 +700,77 @@ function seasonNote(){
                      : "Durian seasons are usually in "+list+". Dates outside the season aren’t available for durian bookings.";
 }
 
+/* ---- Weather forecast for the chosen slot (MET Norway via /api/weather) ---- */
+var WX = { points: null, loading: false, failed: false };
+var WX_TXT = {
+  en: { h: "Forecast · Seri Alam", none: "No rain expected", rain: "rain", sixh: "6-hour outlook", tip: "Afternoon showers are common here, so bring an umbrella.", far: "The weather forecast appears about a week before your visit.", src: "Weather: MET Norway", load: "Loading forecast…" },
+  ms: { h: "Ramalan cuaca · Seri Alam", none: "Tiada hujan dijangka", rain: "hujan", sixh: "tinjauan 6 jam", tip: "Hujan petang biasa berlaku di sini, jadi bawa payung.", far: "Ramalan cuaca dipaparkan kira-kira seminggu sebelum lawatan anda.", src: "Cuaca: MET Norway", load: "Memuatkan ramalan…" }
+};
+/* MET symbol -> [severity, icon, English, Malay] */
+var WX_SYM = {
+  clearsky: [0, "\u2600\uFE0F", "Clear", "Cerah"],
+  fair: [1, "\uD83C\uDF24\uFE0F", "Mostly sunny", "Kebanyakannya cerah"],
+  partlycloudy: [2, "\u26C5", "Partly cloudy", "Separa berawan"],
+  cloudy: [3, "\u2601\uFE0F", "Cloudy", "Berawan"],
+  fog: [3, "\uD83C\uDF2B\uFE0F", "Misty", "Berkabus"],
+  lightrainshowers: [4, "\uD83C\uDF26\uFE0F", "Light showers", "Hujan renyai"],
+  lightrain: [4, "\uD83C\uDF26\uFE0F", "Light rain", "Hujan renyai"],
+  rainshowers: [5, "\uD83C\uDF27\uFE0F", "Showers", "Hujan"],
+  rain: [5, "\uD83C\uDF27\uFE0F", "Rain", "Hujan"],
+  heavyrainshowers: [6, "\uD83C\uDF27\uFE0F", "Heavy showers", "Hujan lebat"],
+  heavyrain: [6, "\uD83C\uDF27\uFE0F", "Heavy rain", "Hujan lebat"],
+  lightrainshowersandthunder: [7, "\u26C8\uFE0F", "Showers and thunder", "Hujan dan ribut petir"],
+  lightrainandthunder: [7, "\u26C8\uFE0F", "Rain and thunder", "Hujan dan ribut petir"],
+  rainshowersandthunder: [8, "\u26C8\uFE0F", "Thunderstorms", "Ribut petir"],
+  rainandthunder: [8, "\u26C8\uFE0F", "Thunderstorms", "Ribut petir"],
+  heavyrainshowersandthunder: [9, "\u26C8\uFE0F", "Heavy thunderstorms", "Ribut petir lebat"],
+  heavyrainandthunder: [9, "\u26C8\uFE0F", "Heavy thunderstorms", "Ribut petir lebat"]
+};
+function wxLoad(){
+  if (WX.points || WX.loading || WX.failed) return;
+  WX.loading = true;
+  fetch("/api/weather").then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    WX.loading = false;
+    if (j && j.ok && j.points && j.points.length) WX.points = j.points; else WX.failed = true;
+    renderWx();
+  }).catch(function(){ WX.loading = false; WX.failed = true; renderWx(); });
+}
+/* forecast for a 2-hour visit slot: worst weather and total rain in that window */
+function wxFor(k, i){
+  var pts = WX.points, start = slotTime(k, i), end = start + 2*3600000, H = 3600000;
+  if (!pts || !pts.length) return null;
+  if (start > pts[pts.length-1].t) return { far: true };
+  var syms = [], mm = 0, temps = [], six = false;
+  pts.forEach(function(p){ if (p.s1 && p.t >= start && p.t < end){ syms.push(p.s1); mm += p.mm1 || 0; if (p.temp != null) temps.push(p.temp); } });
+  if (!syms.length){
+    var blk = null;
+    pts.forEach(function(p){ if (p.s6 && p.t <= start && start - p.t < 6*H) blk = p; });
+    if (!blk) return { far: true };
+    syms = [blk.s6]; mm = blk.mm6 || 0; six = true;
+    var near = pts.reduce(function(a, p){ return Math.abs(p.t - start) < Math.abs(a.t - start) ? p : a; });
+    if (near.temp != null) temps = [near.temp];
+  }
+  var worst = syms.reduce(function(a, b){ return ((WX_SYM[b]||[0])[0] > (WX_SYM[a]||[0])[0]) ? b : a; });
+  var temp = temps.length ? Math.round(temps.reduce(function(a, b){ return a + b; }, 0) / temps.length) : null;
+  return { sym: worst, mm: Math.round(mm*10)/10, temp: temp, six: six };
+}
+function renderWx(){
+  var el = document.getElementById("wx"); if (!el) return;
+  if (!st.date || st.time === null || !slotOpen(st.date, st.time)) { el.innerHTML = ""; return; }
+  var L = WX_TXT[lang] || WX_TXT.en;
+  if (WX.failed) { el.innerHTML = ""; return; }
+  if (!WX.points) { el.innerHTML = '<p class="wx-far">' + L.load + '</p>'; wxLoad(); return; }
+  var w = wxFor(st.date, st.time);
+  if (!w || w.far) { el.innerHTML = '<p class="wx-far">\uD83D\uDCC5 ' + L.far + '</p>'; return; }
+  var S = WX_SYM[w.sym] || [0, "\u26C5", w.sym, w.sym];
+  var cond = lang === "ms" ? S[3] : S[2];
+  var rain = w.mm < 0.1 ? L.none : "~" + w.mm + " mm " + L.rain + (w.six ? " (" + L.sixh + ")" : "");
+  var tip = (SLOT_HOURS[st.time] >= 13 && S[0] >= 4) ? '<span class="wx-tip">' + L.tip + '</span>' : "";
+  el.innerHTML = '<div class="wx-card"><span class="wx-ic" aria-hidden="true">' + S[1] + '</span><div class="wx-main">' +
+    '<span class="wx-h">' + L.h + ' · ' + fmtDate(st.date) + ', ' + t("slots")[st.time] + '</span>' +
+    '<span class="wx-v"><b>' + cond + '</b>' + (w.temp != null ? ' · ' + w.temp + '°C' : '') + ' · ' + rain + '</span>' + tip +
+    '<span class="wx-src"><a href="https://www.met.no/en" target="_blank" rel="noopener">' + L.src + '</a></span></div></div>';
+}
 function renderTimes(){
   var el=document.getElementById("times");
   if (st.date && st.time!==null && !slotOpen(st.date,st.time)) st.time=null;
@@ -695,8 +778,9 @@ function renderTimes(){
     var blocked = st.date && slotBlocked(st.date,i);
     var shut = !st.date || !slotOpen(st.date,i);
     return '<button type="button" class="chip'+(blocked?' blocked':'')+(!st.date?' nodate':'')+'" role="radio" aria-checked="'+(st.time===i)+'" data-t="'+i+'"'+(shut?' disabled title="'+(!st.date?t("needDate"):blocked?t("fullSlot"):t("slotClosed"))+'"':'')+'>'+x+(blocked?' · '+t("fullSlot"):'')+'</button>';
-  }).join("")+'<p class="slot-note">'+t("lastSlot")+' '+t("lead24")+'</p>';
+  }).join("")+'<p class="slot-note">'+t("lastSlot")+' '+t("lead24")+'</p><div class="wx" id="wx" aria-live="polite"></div>';
   el.querySelectorAll(".chip").forEach(function(b){ b.onclick=function(){ if(b.disabled) return; st.time=+b.dataset.t; renderTimes(); renderSummary(); }; });
+  renderWx();
 }
 
 function renderFields(){
