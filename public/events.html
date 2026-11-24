@@ -568,6 +568,25 @@ section.wrap.reviews,section.wrap.teasers,section.wrap.faq,section.wrap.story,se
 /* Images with width/height attributes keep their aspect ratio while loading, without overriding sizes set in CSS */
 :where(img[width][height]){height:auto}
 </style>
+<style id="ev-slider-css">
+/* Events photos: swipeable slider (overrides the old grid layout) */
+.ev-slider-wrap{position:relative;margin-top:clamp(2.5rem,5vw,3.5rem)}
+.farm-gal+.ev-caption+.ev-slider-wrap{margin-top:clamp(1.8rem,3.5vw,2.5rem)}
+.ev-gallery.ev-slider{display:flex!important;grid-template-columns:none!important;grid-template-rows:none!important;gap:clamp(.5rem,1.2vw,.9rem);margin:0!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:6px}
+.ev-gallery.ev-slider::-webkit-scrollbar{display:none}
+.ev-gallery.ev-slider>figure{flex:0 0 min(58%,560px);width:min(58%,560px);height:auto!important;aspect-ratio:1/1!important;scroll-snap-align:start;grid-row:auto!important;grid-column:auto!important}
+.ev-gallery.ev-slider>figure img{width:100%;height:100%;object-fit:cover}
+.ev-gallery.ev-slider:focus-visible{outline:2px solid var(--brass,#B48C57);outline-offset:4px}
+.ev-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(239,230,216,.35);background:rgba(31,23,18,.72);color:#EFE6D8;font-size:1.25rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
+.ev-nav:hover{background:rgba(31,23,18,.9)}
+.ev-nav.prev{left:.6rem}.ev-nav.next{right:.6rem}
+.ev-nav[disabled]{opacity:0;pointer-events:none}
+.ev-dots{display:flex;justify-content:center;gap:.5rem;margin-top:.8rem}
+.ev-dots button{width:8px;height:8px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(239,230,216,.3);cursor:pointer}
+.ev-dots button[aria-current="true"]{background:var(--brass,#B48C57);width:20px;border-radius:4px}
+@media (max-width:760px){.ev-gallery.ev-slider>figure{flex-basis:86%;width:86%;aspect-ratio:4/5!important}.ev-nav{display:none}}
+@media (prefers-reduced-motion:reduce){.ev-gallery.ev-slider{scroll-behavior:auto}}
+</style>
 </head>
 <body class="page page-events">
 
@@ -630,13 +649,13 @@ section.wrap.reviews,section.wrap.teasers,section.wrap.faq,section.wrap.story,se
         </dl>
       </div>
     </div>
-    <div class="ev-gallery farm-gal">
+    <div class="ev-gallery ev-slider farm-gal" role="region" aria-roledescription="carousel" aria-label="Photos: group visits at the farm" tabindex="0">
       <figure class="g1"><img width="900" height="840" decoding="async" srcset="/img/fa3276201c9d-640.webp 640w, /img/fa3276201c9d.webp 900w" sizes="(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 800px" src="/img/fa3276201c9d.webp" alt="Friends under a fruiting durian tree at Durian City Farm" loading="lazy"></figure>
       <figure class="g2"><img width="900" height="1200" decoding="async" srcset="/img/e0ced96f55a3-640.webp 640w, /img/e0ced96f55a3.webp 900w" sizes="(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 800px" src="/img/e0ced96f55a3.webp" alt="A family with durians under the trees at Durian City Farm" loading="lazy"></figure>
       <figure class="g3"><img width="900" height="744" decoding="async" srcset="/img/086a637964db-640.webp 640w, /img/086a637964db.webp 900w" sizes="(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 800px" src="/img/086a637964db.webp" alt="A group visit on the hill at Durian City Farm" loading="lazy"></figure>
     </div>
     <p class="ev-caption">Group visits and celebrations at the farm.</p>
-    <div class="ev-gallery">
+    <div class="ev-gallery ev-slider" role="region" aria-roledescription="carousel" aria-label="Photos: durian party at a corporate office" tabindex="0">
       <figure class="g1"><img width="1000" height="1333" decoding="async" srcset="/img/1366d667e0ee-640.webp 640w, /img/1366d667e0ee.webp 1000w" sizes="(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 800px" src="/img/1366d667e0ee.webp" alt="Guests enjoying Durian City Farm durians at a corporate durian event" loading="lazy"></figure>
       <figure class="g2"><img width="900" height="1200" decoding="async" srcset="/img/a8c085103ca9-640.webp 640w, /img/a8c085103ca9.webp 900w" sizes="(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 800px" src="/img/a8c085103ca9.webp" alt="Durian City Farm Black Thorn durians on display at an event" loading="lazy"></figure>
       <figure class="g3"><img width="900" height="1200" decoding="async" srcset="/img/db74a748f165-640.webp 640w, /img/db74a748f165.webp 900w" sizes="(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 800px" src="/img/db74a748f165.webp" alt="Tables of durians set up for a durian event" loading="lazy"></figure>
@@ -800,6 +819,44 @@ if ("IntersectionObserver" in window) {
   function snap(){ if(!act||!m||m.scrollWidth<=m.clientWidth) return; var ar=act.getBoundingClientRect(), mr=m.getBoundingClientRect(); m.scrollLeft += (ar.left-mr.left) - (m.clientWidth-ar.width)/2; }
   snap(); window.addEventListener("load", snap);
   if (act) act.addEventListener("click",function(e){ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); }); })();
+</script>
+<script>
+/* Events photo sliders: arrows, dots and swipe (swipe/scroll is native) */
+(function(){
+  var ms = document.documentElement.lang === "ms";
+  document.querySelectorAll(".ev-gallery.ev-slider").forEach(function(track){
+    var wrap = document.createElement("div"); wrap.className = "ev-slider-wrap";
+    track.parentNode.insertBefore(wrap, track); wrap.appendChild(track);
+    var slides = [].slice.call(track.children);
+    function mk(cls, label, txt){ var b=document.createElement("button"); b.type="button"; b.className="ev-nav "+cls; b.setAttribute("aria-label",label); b.textContent=txt; wrap.appendChild(b); return b; }
+    var prev = mk("prev", ms ? "Gambar sebelumnya" : "Previous photo", "\u2039");
+    var next = mk("next", ms ? "Gambar seterusnya" : "Next photo", "\u203A");
+    var dots = document.createElement("div"); dots.className = "ev-dots";
+    slides.forEach(function(sl, i){ var d=document.createElement("button"); d.type="button"; d.setAttribute("aria-label",(ms?"Gambar ":"Photo ")+(i+1)); d.onclick=function(){ go(i); }; dots.appendChild(d); });
+    wrap.appendChild(dots);
+    function atEnd(){ return track.scrollLeft >= track.scrollWidth - track.clientWidth - 8; }
+    function idx(){ if (atEnd()) return slides.length-1; var x = track.scrollLeft, best = 0, bd = Infinity; slides.forEach(function(sl,i){ var d=Math.abs(sl.offsetLeft - track.offsetLeft - x); if(d<bd){bd=d;best=i;} }); return best; }
+    function go(i){
+      i = Math.max(0, Math.min(slides.length-1, i));
+      var target = Math.min(slides[i].offsetLeft - track.offsetLeft, track.scrollWidth - track.clientWidth);
+      track.scrollTo({ left: target, behavior: "smooth" });
+      /* if smooth scrolling is unavailable or stalls, jump straight there */
+      setTimeout(function(){ if (Math.abs(track.scrollLeft - target) > 4) { track.style.scrollBehavior = "auto"; track.scrollLeft = target; track.style.scrollBehavior = ""; update(); } }, 700);
+    }
+    function update(){
+      var i = idx(), max = track.scrollWidth - track.clientWidth - 2;
+      [].forEach.call(dots.children, function(d,j){ d.setAttribute("aria-current", j===i ? "true" : "false"); });
+      prev.disabled = track.scrollLeft <= 2; next.disabled = atEnd();
+      dots.style.display = max <= 0 ? "none" : "";
+    }
+    prev.onclick = function(){ go(idx()-1); }; next.onclick = function(){ go(idx()+1); };
+    track.addEventListener("keydown", function(e){ if(e.key==="ArrowRight"){ e.preventDefault(); go(idx()+1); } if(e.key==="ArrowLeft"){ e.preventDefault(); go(idx()-1); } });
+    var t; track.addEventListener("scroll", function(){ clearTimeout(t); t=setTimeout(update, 60); }, { passive: true });
+    window.addEventListener("resize", update);
+    slides.forEach(function(sl){ var im=sl.querySelector("img"); if(im && !im.complete) im.addEventListener("load", update); });
+    update();
+  });
+})();
 </script>
 </body>
 </html>
