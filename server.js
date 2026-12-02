@@ -454,8 +454,10 @@ app.use("/api", (req, res) => res.status(404).json({ ok: false, error: "not_foun
 const FARM_APP_FILES = new Set(["/farm", "/farm.html", "/farm.webmanifest", "/farm-sw.js", "/records"]);
 app.use((req, res, next) => { if (FARM_APP_FILES.has(req.path) || (req.hostname === "farm.duriancityfarm.com" && req.path === "/")) res.set("Cache-Control", "no-cache"); next(); });
 
-/* /records = same farm page under a fresh address (for phones stuck on an old "DCF Farm" install of /farm) */
-app.get("/records", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "farm.html")));
+/* The farm records moved to their own server (farm.duriancityfarm.com, 2026-12-02). Old addresses and
+   home-screen shortcuts (/farm, /farm.html, /records) open it there. */
+const FARM_URL = "https://farm.duriancityfarm.com";
+app.get(["/farm", "/farm.html", "/records"], (req, res) => res.redirect(302, FARM_URL + "/"));
 
 /* admin.duriancityfarm.com shows only the bookings admin (public/admin.html) and its icons/fonts; never indexed */
 app.use((req, res, next) => {
@@ -474,13 +476,6 @@ app.use((req, res, next) => {
   next();
 });
 
-/* farm.duriancityfarm.com shows only the farm records dashboard (public/farm.html) */
-const FARM_HOST = "farm.duriancityfarm.com";
-app.use((req, res, next) => {
-  if (req.hostname !== FARM_HOST) return next();
-  if (req.path === "/" || req.path === "/farm" || req.path === "/farm.html") return res.sendFile(path.join(PUBLIC_DIR, "farm.html"));
-  return res.redirect(302, "/");
-});
 /* Public pages (English + /ms/ Malay), canonical/hreflang/Open Graph tags, robots.txt, sitemap.xml, redirects */
 require("./site-pages").mount(app);
 /* Photos have content-hashed names, so browsers can keep them for a year */

@@ -147,32 +147,14 @@ test("admin.duriancityfarm.com serves only the bookings admin, never indexed", a
   assert.equal((await fetch(base + "/admin.html", { redirect: "manual" })).status, 200);
 });
 
-test("farm.duriancityfarm.com serves the farm records page", async () => {
-  const farm = await fetch(base + "/", { headers: { "X-Forwarded-Host": "farm.duriancityfarm.com" } });
-  assert.equal(farm.status, 200);
-  assert.ok((await farm.text()).includes("script.google.com/macros/s/"));
-  const other = await fetch(base + "/book", { headers: { "X-Forwarded-Host": "farm.duriancityfarm.com" }, redirect: "manual" });
-  assert.equal(other.status, 302);
-  const www = await fetch(base + "/");
-  assert.ok(!(await www.text()).includes("script.google.com/macros/s/"));
-  assert.equal((await fetch(base + "/farm")).status, 200);
-});
-
-test("farm page is a plain home-screen shortcut with the farm icon", async () => {
-  const html = await (await fetch(base + "/farm")).text();
-  assert.ok(!html.includes('rel="manifest"'));
-  assert.ok(html.includes('rel="apple-touch-icon" href="/icons/farm-apple-touch-180.png"'));
-  assert.ok(html.includes('href="/icons/farm-icon-192.png"'));
-  for (const p of ["/icons/farm-icon-192.png", "/icons/farm-apple-touch-180.png"]) { const r = await fetch(base + p); assert.equal(r.status, 200, p); }
+test("old farm addresses open the farm records server", async () => {
+  for (const p of ["/farm", "/farm.html", "/records"]) {
+    const r = await fetch(base + p, { redirect: "manual" });
+    assert.equal(r.status, 302, p);
+    assert.equal(r.headers.get("location"), "https://farm.duriancityfarm.com/", p);
+    assert.equal(r.headers.get("cache-control"), "no-cache", p);
+  }
   assert.match(await (await fetch(base + "/farm-sw.js")).text(), /unregister/);
-  assert.equal((await fetch(base + "/farm")).headers.get("cache-control"), "no-cache");
-});
-
-test("/records shows the farm page, not cached", async () => {
-  const r = await fetch(base + "/records");
-  assert.equal(r.status, 200);
-  assert.equal(r.headers.get("cache-control"), "no-cache");
-  assert.ok((await r.text()).includes("script.google.com/macros/s/"));
 });
 
 test("farm feed: key required, lists confirmed/completed bookings from the last 12 months without phone numbers", async () => {
