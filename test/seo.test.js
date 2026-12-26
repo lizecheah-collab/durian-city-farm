@@ -22,7 +22,9 @@ test("robots.txt and sitemap.xml", async () => {
   assert.match(robots, /Sitemap: https:\/\/www\.duriancityfarm\.com\/sitemap\.xml/);
   assert.match(robots, /Disallow: \/admin\.html/);
   const sm = await (await get("/sitemap.xml")).text();
-  assert.equal((sm.match(/<loc>/g) || []).length, 12);
+  assert.equal((sm.match(/<loc>/g) || []).length, 16);
+  assert.ok(sm.includes("<loc>https://www.duriancityfarm.com/venue-rental.html</loc>"));
+  assert.ok(sm.includes("<loc>https://www.duriancityfarm.com/ms/durian-season.html</loc>"));
   assert.ok(sm.includes("<loc>https://www.duriancityfarm.com/ms/faq.html</loc>"));
 });
 
@@ -33,7 +35,7 @@ test("llms.txt is served", async () => {
 });
 
 test("English pages have canonical, hreflang, Open Graph and a single H1", async () => {
-  for (const p of ["/", "/book.html", "/events.html", "/retreat.html", "/partner.html", "/faq.html"]) {
+  for (const p of ["/", "/book.html", "/events.html", "/venue-rental.html", "/durian-season.html", "/retreat.html", "/partner.html", "/faq.html"]) {
     const h = await html(p);
     assert.ok(h.includes(`<link rel="canonical" href="https://www.duriancityfarm.com${p}">`), p + " canonical");
     assert.ok(h.includes('hreflang="ms"'), p + " hreflang");
@@ -117,4 +119,21 @@ test("Text responses are compressed; images are not", async () => {
   const img = await new Promise((r) => http.get({ host: "127.0.0.1", port, path: src, headers: { "Accept-Encoding": "gzip" } }, r));
   assert.equal(img.headers["content-encoding"], undefined);
   img.resume();
+});
+
+test("Venue rental and durian season pages: Malay text, FAQ data, no prices", async () => {
+  const v = await html("/ms/venue-rental.html");
+  assert.match(v, /<title>Sewa Tempat Acara Johor Bahru/);
+  assert.ok(v.includes("Sewa tempat acara di Johor Bahru, di ladang durian."), "venue H1 in Malay");
+  const vld = JSON.parse(v.match(/<script type="application\/ld\+json">(\{[^<]*"FAQPage"[^<]*)<\/script>/)[1]);
+  assert.equal(vld.mainEntity.length, 6);
+  assert.match(vld.mainEntity[0].name, /^Berapa ramai/);
+  assert.ok(v.includes('"EventVenue"'));
+  const s = await html("/durian-season.html");
+  assert.ok(s.includes("When is durian season in Johor?"));
+  assert.ok(s.includes('"FAQPage"'));
+  for (const p of ["/venue-rental.html", "/ms/venue-rental.html", "/events.html", "/llms.txt"]) {
+    const body = (await (await get(p)).text()).replace(/<script\b[\s\S]*?<\/script>/g, "");
+    assert.ok(!/RM\s?(800|1,?500|150)\b/.test(body), p + " shows no venue rates");
+  }
 });

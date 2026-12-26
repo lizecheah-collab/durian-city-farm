@@ -24,6 +24,8 @@ const PAGES = [
   ["index.html", "/"],
   ["book.html", "/book.html"],
   ["events.html", "/events.html"],
+  ["venue-rental.html", "/venue-rental.html"],
+  ["durian-season.html", "/durian-season.html"],
   ["retreat.html", "/retreat.html"],
   ["partner.html", "/partner.html"],
   ["faq.html", "/faq.html"],
@@ -40,8 +42,16 @@ const META_MS = {
     desc: "Tempah dalam talian: lawatan ladang durian dengan rasa durian, atau beli durian segar untuk makan di sini atau bungkus di Durian City Farm, Bandar Seri Alam, Masai, Johor Bahru. Slot 9 pagi hingga 5 petang.",
   },
   "events.html": {
-    title: "Sewa Tempat Acara & Parti Durian, Johor Bahru | Durian City Farm",
+    title: "Acara & Parti Durian di Ladang Durian, Johor Bahru | Durian City Farm",
     desc: "Sewa ruang acara di ladang durian di Masai, Johor Bahru: pavilion di atas bukit untuk sehingga 100 tetamu bagi seminar, bengkel, team building dan majlis. Parti durian di pejabat juga.",
+  },
+  "venue-rental.html": {
+    title: "Sewa Tempat Acara Johor Bahru | Ruang Acara di Ladang Durian, Masai",
+    desc: "Sewa pavilion di atas bukit di ladang durian di Masai, Johor Bahru: sehingga 100 tetamu untuk seminar, bengkel, team building dan majlis peribadi. Sistem PA, projektor dan meja disediakan.",
+  },
+  "durian-season.html": {
+    title: "Bila Musim Durian di Johor? Bulan Tuaian | Durian City Farm",
+    desc: "Musim durian di Durian City Farm, Masai, Johor Bahru: tuaian utama biasanya pada Disember, Mac, Jun dan September. Varieti, tip tuaian dan cara menempah lawatan kebun dengan rasa durian.",
   },
   "retreat.html": {
     title: "Durian City Farm Retreat (Akan Datang) | Durian City Farm",
