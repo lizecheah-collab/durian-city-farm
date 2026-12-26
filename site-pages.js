@@ -210,7 +210,7 @@ function mount(app) {
   app.get(["/sitemap.xml"], (req, res) => res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemap()));
 
   const send = (file, lang) => (req, res) =>
-    res.type("html").set("Cache-Control", "public, max-age=300").set("Content-Language", lang).send(page(file, lang));
+    res.type("html").set("Cache-Control", "no-cache").set("Content-Language", lang).send(page(file, lang));
   for (const [file, p] of PAGES) {
     app.get(p, send(file, "en"));
     app.get(msPath(file), send(file, "ms"));
