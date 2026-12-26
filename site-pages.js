@@ -40,8 +40,8 @@ const META_MS = {
     desc: "Tempah dalam talian: lawatan ladang durian dengan rasa durian, atau beli durian segar untuk makan di sini atau bungkus di Durian City Farm, Bandar Seri Alam, Masai, Johor Bahru. Slot 9 pagi hingga 5 petang.",
   },
   "events.html": {
-    title: "Parti Durian, Acara & Sewa Tempat | Durian City Farm",
-    desc: "Adakan acara korporat, sambutan dan parti durian di Durian City Farm, Masai, Johor Bahru, sewa pavilion di atas bukit kami dengan pemandangan kebun, atau tempah parti durian di pejabat anda.",
+    title: "Sewa Tempat Acara & Parti Durian, Johor Bahru | Durian City Farm",
+    desc: "Sewa ruang acara di ladang durian di Masai, Johor Bahru: pavilion di atas bukit untuk sehingga 100 tetamu bagi seminar, bengkel, team building dan majlis. Parti durian di pejabat juga.",
   },
   "retreat.html": {
     title: "Durian City Farm Retreat (Akan Datang) | Durian City Farm",
