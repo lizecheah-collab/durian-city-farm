@@ -123,10 +123,11 @@ test("Text responses are compressed; images are not", async () => {
 
 test("Venue rental and durian season pages: Malay text, FAQ data, no prices", async () => {
   const v = await html("/ms/venue-rental.html");
-  assert.match(v, /<title>Sewa Tempat Acara Johor Bahru/);
-  assert.ok(v.includes("Sewa tempat acara di Johor Bahru, di ladang durian."), "venue H1 in Malay");
+  assert.match(v, /<title>Sewa Tempat Event/);
+  assert.ok(v.includes("Ruang acara terbuka untuk disewa di Johor Bahru, di ladang durian."), "venue H1 in Malay");
   const vld = JSON.parse(v.match(/<script type="application\/ld\+json">(\{[^<]*"FAQPage"[^<]*)<\/script>/)[1]);
-  assert.equal(vld.mainEntity.length, 6);
+  assert.equal(vld.mainEntity.length, 10);
+  assert.ok(v.includes("/img/og-venue-rental.jpg"), "own share image");
   assert.match(vld.mainEntity[0].name, /^Berapa ramai/);
   assert.ok(v.includes('"EventVenue"'));
   const s = await html("/durian-season.html");

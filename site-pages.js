@@ -18,6 +18,11 @@ const path = require("node:path");
 
 const ORIGIN = (process.env.SITE_URL || "https://www.duriancityfarm.com").replace(/\/+$/, "");
 const OG_IMAGE = "/img/og-durian-city-farm.jpg";
+const OG_ALT = "Opened Black Thorn durians in a basket at Durian City Farm, Johor Bahru";
+/* Pages with their own share image */
+const PAGE_OG = {
+  "venue-rental.html": ["/img/og-venue-rental.jpg", "The covered event pavilion at Durian City Farm in Masai, Johor Bahru"],
+};
 
 /* file -> English path. Order = sitemap order. */
 const PAGES = [
@@ -46,8 +51,8 @@ const META_MS = {
     desc: "Sewa ruang acara di ladang durian di Masai, Johor Bahru: pavilion di atas bukit untuk sehingga 100 tetamu bagi seminar, bengkel, team building dan majlis. Parti durian di pejabat juga.",
   },
   "venue-rental.html": {
-    title: "Sewa Tempat Acara Johor Bahru | Ruang Acara di Ladang Durian, Masai",
-    desc: "Sewa pavilion di atas bukit di ladang durian di Masai, Johor Bahru: sehingga 100 tetamu untuk seminar, bengkel, team building dan majlis peribadi. Sistem PA, projektor dan meja disediakan.",
+    title: "Sewa Tempat Event & Ruang Acara Johor Bahru | Durian City Farm",
+    desc: "Sewa ruang acara terbuka berbumbung di Masai, Johor Bahru: sehingga 100 tetamu untuk seminar, team building, bengkel, hari jadi dan jamuan. Separuh hari atau sehari penuh, termasuk PA dan projektor.",
   },
   "durian-season.html": {
     title: "Bila Musim Durian di Johor? Bulan Tuaian | Durian City Farm",
@@ -123,6 +128,7 @@ function rebuildFaqLd(s) {
 
 function headTags(file, lang, title, desc) {
   const self = ORIGIN + (lang === "ms" ? msPath(file) : enPath(file));
+  const [ogImage, ogAlt] = PAGE_OG[file] || [OG_IMAGE, OG_ALT];
   return [
     `<link rel="canonical" href="${self}">`,
     `<link rel="alternate" hreflang="en" href="${ORIGIN + enPath(file)}">`,
@@ -135,14 +141,14 @@ function headTags(file, lang, title, desc) {
     `<meta property="og:url" content="${self}">`,
     `<meta property="og:title" content="${encAttr(title)}">`,
     `<meta property="og:description" content="${encAttr(desc)}">`,
-    `<meta property="og:image" content="${ORIGIN + OG_IMAGE}">`,
+    `<meta property="og:image" content="${ORIGIN + ogImage}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
-    `<meta property="og:image:alt" content="Opened Black Thorn durians in a basket at Durian City Farm, Johor Bahru">`,
+    `<meta property="og:image:alt" content="${encAttr(ogAlt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${encAttr(title)}">`,
     `<meta name="twitter:description" content="${encAttr(desc)}">`,
-    `<meta name="twitter:image" content="${ORIGIN + OG_IMAGE}">`,
+    `<meta name="twitter:image" content="${ORIGIN + ogImage}">`,
     `<script>window.DCF_PAGE_LANG=${JSON.stringify(lang)};</script>`,
   ].join("\n");
 }
@@ -178,10 +184,13 @@ function sitemap() {
   const urls = PAGES.map(([file]) => {
     const alt = `<xhtml:link rel="alternate" hreflang="en" href="${ORIGIN + enPath(file)}"/><xhtml:link rel="alternate" hreflang="ms" href="${ORIGIN + msPath(file)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN + enPath(file)}"/>`;
     const mod = new Date(fs.statSync(path.join(module.exports.PUBLIC_DIR, file)).mtimeMs).toISOString().slice(0, 10);
+    const html = fs.readFileSync(path.join(module.exports.PUBLIC_DIR, file), "utf8");
+    const photos = [...new Set([...html.matchAll(/<figure><img[^>]*? src="(\/img\/[^"]+)"/g)].map((m) => m[1]))]
+      .map((src) => `<image:image><image:loc>${ORIGIN + src}</image:loc></image:image>`).join("");
     return [enPath(file), msPath(file)].map((p) =>
-      `<url><loc>${ORIGIN + p}</loc><lastmod>${mod}</lastmod>${alt}<changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : p === "/ms/" ? "0.9" : "0.7"}</priority></url>`).join("\n");
+      `<url><loc>${ORIGIN + p}</loc><lastmod>${mod}</lastmod>${alt}<changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : p === "/ms/" || p === "/venue-rental.html" ? "0.9" : "0.7"}</priority>${photos}</url>`).join("\n");
   }).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`;
 }
 
 const ROBOTS = `User-agent: *
