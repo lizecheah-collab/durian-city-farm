@@ -53,7 +53,12 @@ GitHub Pages can't run this, since it only hosts static files. Use a Node host w
 
 ### Railway (set up for this repo)
 
-`railway.json` already sets the build, start command and health check (`/healthz`).
+These are saved in the Railway service settings (Settings → Build and Deploy), not in a file. `railway.json` was removed because Railway ended support for it on 2027-01-01.
+
+- Builder: Railpack, build command `npm ci --omit=dev`
+- Start command: `node server.js`
+- Health check: `/healthz`, timeout 60 seconds
+- Restart policy: on failure, up to 5 retries
 
 1. In Railway, create a project with **Deploy from GitHub repo** and choose `durian-city-farm`.
 2. Right-click the service, choose **Attach volume**, and mount it at `/data`. The server finds it automatically through `RAILWAY_VOLUME_MOUNT_PATH`.
